@@ -86,6 +86,17 @@ button{font:inherit;color:inherit;cursor:pointer}
   .pill,.cat,.trash,.panel{transition:none;animation:none}
   .card{transform:none!important}
 }
+.panel{padding:0}
+.phead{padding:32px 32px 6px}
+.pbody{padding:14px 32px 32px}
+.panel.wide{width:min(1080px,100%)}
+.panel.wide .pbody{padding:0}
+.gal{display:flex;flex-direction:column;line-height:0}
+.gal img{display:block;width:100%;height:auto}
+.x{position:sticky;top:12px;right:auto;display:block;margin:12px 12px -48px auto;z-index:5;background:rgba(19,19,18,.85)}
+.shot .pic{display:block;width:100%;height:100%}
+.shot .pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+@media (max-width:700px){.phead{padding:24px 20px 6px}.pbody{padding:12px 20px 24px}}
 </style>
 </head>
 <body>
@@ -134,12 +145,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 </section>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <div class="panel">
+  <div class="panel" id="panel">
     <button class="x" id="mClose" type="button" aria-label="닫기">×</button>
-    <h3 id="mTitle"></h3>
-    <p class="sub" id="mSub"></p>
-    <div class="empty">대표 이미지와 설명이 들어갈 자리</div>
-    <div class="empty" style="min-height:120px">설계 논리와 과정이 들어갈 자리</div>
+    <div class="phead"><h3 id="mTitle"></h3><p class="sub" id="mSub"></p></div>
+    <div class="pbody" id="mBody"></div>
   </div>
 </div>
 
@@ -148,8 +157,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script>
 var PROJECTS=[
   {t:"브랜드 비주얼 아이덴티티 구축",s:"채널 로고 제작 · 비주얼 톤 정의 · 카드뉴스 디자인"},
+  {t:"화장품 가상 브랜드",s:"셀프 프로젝트 · 로고 · 브랜딩 · 제품 · 패키지",thumb:"images/cosmetic01.png",imgs:12,pre:"images/cosmetic"},
   {t:"가상 아이돌 컴백 비주얼",s:"셀프 프로젝트 · 포스터 · 앨범"},
-  {t:"프로젝트 제목",s:"한 줄 소개가 들어갈 자리"},
   {t:"프로젝트 제목",s:"한 줄 소개가 들어갈 자리"}
 ];
 var stack=document.getElementById("stack");
@@ -157,7 +166,7 @@ PROJECTS.forEach(function(p,i){
   var s=document.createElement("div");
   s.className="slot";
   s.style.setProperty("--i",i);
-  s.innerHTML='<article class="card"><div class="shot"><span>이미지</span></div><div class="meta"><span class="num">0'+(i+1)+'</span><div><h3></h3><p></p></div><button class="more-btn" type="button">자세히 보기 +</button></div></article>';
+  s.innerHTML='<article class="card"><div class="shot">'+(p.thumb?'<span class="pic"><img src="'+p.thumb+'" alt=""></span>':'<span>이미지</span>')+'</div><div class="meta"><span class="num">0'+(i+1)+'</span><div><h3></h3><p></p></div><button class="more-btn" type="button">자세히 보기 +</button></div></article>';
   s.querySelector("h3").textContent=p.t;
   s.querySelector("p").textContent=p.s;
   s.querySelector("button").addEventListener("click",function(e){openModal(i,e.currentTarget)});
@@ -170,6 +179,16 @@ function openModal(i,btn){
   lastBtn=btn;
   document.getElementById("mTitle").textContent=PROJECTS[i].t;
   document.getElementById("mSub").textContent=PROJECTS[i].s;
+  var p=PROJECTS[i],body=document.getElementById("mBody"),panel=document.getElementById("panel");
+  panel.classList.toggle("wide",!!p.imgs);
+  panel.scrollTop=0;
+  if(p.imgs){
+    var h='<div class="gal">';
+    for(var k=1;k<=p.imgs;k++){h+='<img src="'+p.pre+(k<10?"0":"")+k+'.png" alt="'+p.t+' '+k+'" decoding="async">'}
+    body.innerHTML=h+'</div>';
+  }else{
+    body.innerHTML='<div class="empty">대표 이미지와 설명이 들어갈 자리</div><div class="empty" style="min-height:120px">설계 논리와 과정이 들어갈 자리</div>';
+  }
   modal.classList.add("open");
   document.body.style.overflow="hidden";
   document.getElementById("mClose").focus();
