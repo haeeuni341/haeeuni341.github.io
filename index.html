@@ -108,6 +108,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fphone{position:absolute;opacity:0;z-index:2;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .ffade{position:absolute;left:0;right:0;top:0;height:55%;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,1) 0%,rgba(0,0,0,.76) 16%,rgba(0,0,0,.52) 34%,rgba(0,0,0,.3) 54%,rgba(0,0,0,.12) 76%,rgba(0,0,0,0) 100%)}
 .fhint{position:absolute;left:0;right:0;bottom:22px;z-index:3;text-align:center;font-size:11px;letter-spacing:.2em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7);pointer-events:none}
+
+/* 상세 창: 더 넓게 + 카드와 같은 모서리, 레일 없는 스크롤 표시 */
+.panel{border-radius:32px;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+.panel.wide{width:min(1280px,100%)}
+.prog{position:sticky;top:0;height:0;z-index:4;pointer-events:none}
+.prog i{position:absolute;right:10px;top:0;width:4px;height:40px;border-radius:4px;background:rgba(255,255,255,.6);opacity:0;transition:opacity .35s;will-change:transform}
 </style>
 </head>
 <body>
@@ -158,6 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="panel" id="panel">
     <button class="x" id="mClose" type="button" aria-label="닫기">×</button>
+    <div class="prog" id="prog" aria-hidden="true"><i></i></div>
     <div class="phead"><h3 id="mTitle"></h3><p class="sub" id="mSub"></p></div>
     <div class="pbody" id="mBody"></div>
   </div>
@@ -168,7 +176,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script>
 var PROJECTS=[
   {t:"브랜드 비주얼 아이덴티티 구축",s:"채널 로고 제작 · 비주얼 톤 정의 · 카드뉴스 디자인",thumb:"images/koreainsider01.jpg",imgs:2,pre:"images/koreainsider",ext:"jpg",feed:true,links:{1:[{x:44.24,y:91.73,w:2.88,h:2.72,href:"https://www.instagram.com/koreainsider_official/",label:"Instagram"},{x:50.41,y:91.73,w:2.88,h:2.72,href:"https://www.tiktok.com/@koreainsider_official",label:"TikTok"},{x:56.58,y:91.73,w:2.88,h:2.72,href:"https://www.facebook.com/koreainsider.official/about/",label:"Facebook"}]}},
-  {t:"화장품 가상 브랜드",s:"셀프 프로젝트 · 로고 · 브랜딩 · 제품 · 패키지",thumb:"images/cosmetic01.png",imgs:12,pre:"images/cosmetic"},
+  {t:"화장품 가상 브랜드",s:"셀프 프로젝트 · 로고 · 브랜딩 · 제품 · 패키지",thumb:"images/cosmetic07.png",imgs:12,pre:"images/cosmetic"},
   {t:"가상 아이돌 컴백 비주얼",s:"셀프 프로젝트 · 포스터 · 앨범"},
   {t:"프로젝트 제목",s:"한 줄 소개가 들어갈 자리"}
 ];
@@ -222,6 +230,19 @@ function closeModal(){
 document.getElementById("mClose").addEventListener("click",closeModal);
 modal.addEventListener("click",function(e){if(e.target===modal)closeModal()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("open"))closeModal()});
+
+/* 상세 창 스크롤 표시: 바탕 줄 없이 막대만, 스크롤할 때만 나타남 */
+var panelEl=document.getElementById("panel"),progI=document.querySelector("#prog i"),progT;
+function updProg(show){
+  var H=panelEl.clientHeight,S=panelEl.scrollHeight;
+  if(S<=H+2){progI.style.opacity=0;return}
+  var top=56,bot=20,room=H-top-bot,th=Math.max(40,room*H/S),r=panelEl.scrollTop/(S-H);
+  progI.style.height=th+"px";
+  progI.style.transform="translateY("+(top+r*(room-th))+"px)";
+  if(show){progI.style.opacity=1;clearTimeout(progT);progT=setTimeout(function(){progI.style.opacity=0},900)}
+}
+panelEl.addEventListener("scroll",function(){updProg(true)},{passive:true});
+window.addEventListener("resize",function(){updProg(false)});
 
 /* 피드가 좁아지며 폰 프레임으로 들어가는 구간 (상세 창 스크롤에 맞춤) */
 var feedCtl=null;
