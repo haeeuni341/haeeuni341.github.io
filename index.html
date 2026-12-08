@@ -93,10 +93,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .panel.wide .pbody{padding:0}
 .gal{display:flex;flex-direction:column;line-height:0}
 .gal img{display:block;width:100%;height:auto}
+.fr{position:relative}
+.hot{position:absolute;display:block;cursor:pointer;border-radius:6px}
 .x{position:sticky;top:12px;right:auto;display:block;margin:12px 12px -48px auto;z-index:5;background:rgba(19,19,18,.85)}
 .shot .pic{display:block;width:100%;height:100%}
 .shot .pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 @media (max-width:700px){.phead{padding:24px 20px 6px}.pbody{padding:12px 20px 24px}}
+
+/* 피드 → 폰 프레임 섹션 (상세 창 안) */
+.feedx{position:relative;background:#000}
+.fstage{position:sticky;top:0;overflow:hidden;background:#000}
+.fwin{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#000;z-index:1}
+.fstrip{display:block;width:100%;height:auto;will-change:transform;user-select:none;-webkit-user-drag:none}
+.fphone{position:absolute;opacity:0;z-index:2;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.ffade{position:absolute;left:0;right:0;top:0;height:55%;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,1) 0%,rgba(0,0,0,.76) 16%,rgba(0,0,0,.52) 34%,rgba(0,0,0,.3) 54%,rgba(0,0,0,.12) 76%,rgba(0,0,0,0) 100%)}
+.fhint{position:absolute;left:0;right:0;bottom:22px;z-index:3;text-align:center;font-size:11px;letter-spacing:.2em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7);pointer-events:none}
 </style>
 </head>
 <body>
@@ -156,7 +167,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
 var PROJECTS=[
-  {t:"브랜드 비주얼 아이덴티티 구축",s:"채널 로고 제작 · 비주얼 톤 정의 · 카드뉴스 디자인"},
+  {t:"브랜드 비주얼 아이덴티티 구축",s:"채널 로고 제작 · 비주얼 톤 정의 · 카드뉴스 디자인",thumb:"images/koreainsider01.jpg",imgs:2,pre:"images/koreainsider",ext:"jpg",feed:true,links:{1:[{x:44.24,y:91.73,w:2.88,h:2.72,href:"https://www.instagram.com/koreainsider_official/",label:"Instagram"},{x:50.41,y:91.73,w:2.88,h:2.72,href:"https://www.tiktok.com/@koreainsider_official",label:"TikTok"},{x:56.58,y:91.73,w:2.88,h:2.72,href:"https://www.facebook.com/koreainsider.official/about/",label:"Facebook"}]}},
   {t:"화장품 가상 브랜드",s:"셀프 프로젝트 · 로고 · 브랜딩 · 제품 · 패키지",thumb:"images/cosmetic01.png",imgs:12,pre:"images/cosmetic"},
   {t:"가상 아이돌 컴백 비주얼",s:"셀프 프로젝트 · 포스터 · 앨범"},
   {t:"프로젝트 제목",s:"한 줄 소개가 들어갈 자리"}
@@ -184,23 +195,85 @@ function openModal(i,btn){
   panel.scrollTop=0;
   if(p.imgs){
     var h='<div class="gal">';
-    for(var k=1;k<=p.imgs;k++){h+='<img src="'+p.pre+(k<10?"0":"")+k+'.png" alt="'+p.t+' '+k+'" decoding="async">'}
-    body.innerHTML=h+'</div>';
+    var ex=p.ext||"png";
+    for(var k=1;k<=p.imgs;k++){
+      var ls=(p.links&&p.links[k])||[];
+      h+='<div class="fr"><img src="'+p.pre+(k<10?"0":"")+k+'.'+ex+'" alt="'+p.t+' '+k+'" decoding="async">';
+      ls.forEach(function(l){h+='<a class="hot" href="'+l.href+'" target="_blank" rel="noopener noreferrer" aria-label="'+l.label+'" style="left:'+l.x+'%;top:'+l.y+'%;width:'+l.w+'%;height:'+l.h+'%"></a>'});
+      h+='</div>';
+    }
+    h+='</div>';
+    if(p.feed)h+=feedHTML();
+    body.innerHTML=h;
   }else{
     body.innerHTML='<div class="empty">대표 이미지와 설명이 들어갈 자리</div><div class="empty" style="min-height:120px">설계 논리와 과정이 들어갈 자리</div>';
   }
   modal.classList.add("open");
+  initFeed(panel,!!p.feed);
   document.body.style.overflow="hidden";
   document.getElementById("mClose").focus();
 }
 function closeModal(){
   modal.classList.remove("open");
+  killFeed();
   document.body.style.overflow="";
   if(lastBtn)lastBtn.focus();
 }
 document.getElementById("mClose").addEventListener("click",closeModal);
 modal.addEventListener("click",function(e){if(e.target===modal)closeModal()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("open"))closeModal()});
+
+/* 피드가 좁아지며 폰 프레임으로 들어가는 구간 (상세 창 스크롤에 맞춤) */
+var feedCtl=null;
+function feedHTML(){
+  return '<div class="feedx" id="feedx"><div class="fstage" id="fstage"><div class="fwin" id="fwin"><img class="fstrip" id="fstrip" src="images/feed.webp" alt="Korea Insider 인스타그램 피드" draggable="false"></div><img class="fphone" id="fphone" src="images/phone.webp" alt="" draggable="false"><div class="ffade" id="ffade"></div><div class="fhint" id="fhint">SCROLL</div></div></div>';
+}
+function killFeed(){if(feedCtl){feedCtl.stop();feedCtl=null}}
+function initFeed(panel,on){
+  killFeed();
+  if(!on)return;
+  var box=document.getElementById("feedx"),stg=document.getElementById("fstage"),
+      fwin=document.getElementById("fwin"),strip=document.getElementById("fstrip"),
+      phone=document.getElementById("fphone"),fade=document.getElementById("ffade"),hint=document.getElementById("fhint");
+  var FR={x0:0.0292,x1:0.9591,y0:0.1913,y1:0.9897,asp:2570/5128,rad:0.115};
+  var STRIP=5663/1618;   /* 피드 이미지 높이/폭 */
+  var NARROW=0.30;       /* 폭 축소가 끝나는 지점 */
+  var PHONE_IN=0.20;     /* 폰 프레임이 나타나기 시작 */
+  var SCROLL_END=0.94;   /* 피드가 맨 아래에 닿는 지점 */
+  var vw,vh,P,ticking=false;
+  function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+  function lerp(a,b,t){return a+(b-a)*t}
+  function ease(t){return -(Math.cos(Math.PI*t)-1)/2}
+  function layout(){
+    vw=panel.clientWidth;vh=panel.clientHeight;
+    stg.style.height=vh+"px";
+    box.style.height=(vh*5.2)+"px";
+    var ph=Math.min(vh*0.9,vw*0.94/FR.asp),pw=ph*FR.asp,l=(vw-pw)/2,t=(vh-ph)/2,e=2;
+    P={w:pw,h:ph,x0:l+FR.x0*pw-e,x1:l+FR.x1*pw+e,y0:t+FR.y0*ph-e,y1:t+FR.y1*ph+e};
+    phone.style.left=l+"px";phone.style.top=t+"px";phone.style.width=pw+"px";phone.style.height=ph+"px";
+    render();
+  }
+  function render(){
+    ticking=false;
+    var off=box.getBoundingClientRect().top-panel.getBoundingClientRect().top-panel.clientTop;
+    var p=clamp(-off/(box.offsetHeight-vh),0,1);
+    var k=ease(clamp(p/NARROW,0,1));
+    var L=lerp(0,P.x0,k),T=lerp(0,P.y0,k),R=lerp(vw,P.x1,k),B=lerp(vh,P.y1,k),W=R-L,H=B-T;
+    fwin.style.left=L+"px";fwin.style.top=T+"px";fwin.style.width=W+"px";fwin.style.height=H+"px";
+    var rr=k*FR.rad*P.w;
+    fwin.style.borderRadius="0 0 "+rr+"px "+rr+"px";
+    var s=clamp((p-NARROW)/(SCROLL_END-NARROW),0,1),maxY=Math.max(0,W*STRIP-H);
+    strip.style.transform="translate3d(0,"+(-s*maxY)+"px,0)";
+    phone.style.opacity=ease(clamp((p-PHONE_IN)/(NARROW+0.03-PHONE_IN),0,1));
+    hint.style.opacity=1-clamp(p/0.05,0,1);
+    fade.style.opacity=1-ease(clamp(p/0.22,0,1));
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(render)}}
+  panel.addEventListener("scroll",onScroll,{passive:true});
+  window.addEventListener("resize",layout);
+  feedCtl={stop:function(){panel.removeEventListener("scroll",onScroll);window.removeEventListener("resize",layout)}};
+  layout();
+}
 
 /* 내비게이션: 현재 구간을 따라 움직이는 포인트 */
 var links=[].slice.call(document.querySelectorAll(".nav a")),
