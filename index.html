@@ -115,6 +115,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .panel.wide{width:min(1280px,100%)}
 .prog{position:sticky;top:0;height:0;z-index:4;pointer-events:none}
 .prog i{position:absolute;right:10px;top:0;width:4px;height:40px;border-radius:4px;background:rgba(255,255,255,.6);opacity:0;transition:opacity .35s;will-change:transform}
+
+/* 카드뉴스가 가로로 계속 흘러가는 구간 */
+.mq{position:relative;overflow:hidden;background:#000;padding:clamp(56px,9vw,120px) 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.mq-track{display:flex;width:max-content;animation:mq calc(var(--n,13)*6s) linear infinite}
+.mq-item{flex:none;margin-right:clamp(12px,1.6vw,20px)}
+.mq-item img{display:block;height:clamp(260px,32vw,420px);width:auto;border-radius:12px;user-select:none;-webkit-user-drag:none}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (hover:hover){.mq:hover .mq-track{animation-play-state:paused}}
+@media (prefers-reduced-motion:reduce){.mq{overflow-x:auto}.mq-track{animation:none}}
 </style>
 </head>
 <body>
@@ -175,7 +184,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
 var PROJECTS=[
-  {t:"브랜드 비주얼 아이덴티티 구축",s:"채널 로고 제작 · 비주얼 톤 정의 · 카드뉴스 디자인",thumb:"images/koreainsider01.jpg",imgs:2,pre:"images/koreainsider",ext:"jpg",feed:true,links:{1:[{x:44.24,y:91.73,w:2.88,h:2.72,href:"https://www.instagram.com/koreainsider_official/",label:"Instagram"},{x:50.41,y:91.73,w:2.88,h:2.72,href:"https://www.tiktok.com/@koreainsider_official",label:"TikTok"},{x:56.58,y:91.73,w:2.88,h:2.72,href:"https://www.facebook.com/koreainsider.official/about/",label:"Facebook"}]}},
+  {t:"브랜드 비주얼 아이덴티티 구축",s:"채널 로고 제작 · 비주얼 톤 정의 · 카드뉴스 디자인",thumb:"images/koreainsider01.jpg",imgs:2,pre:"images/koreainsider",ext:"jpg",feed:true,marquee:{n:13,pre:"images/cardnews",ext:"png"},links:{1:[{x:44.24,y:91.73,w:2.88,h:2.72,href:"https://www.instagram.com/koreainsider_official/",label:"Instagram"},{x:50.41,y:91.73,w:2.88,h:2.72,href:"https://www.tiktok.com/@koreainsider_official",label:"TikTok"},{x:56.58,y:91.73,w:2.88,h:2.72,href:"https://www.facebook.com/koreainsider.official/about/",label:"Facebook"}]}},
   {t:"화장품 가상 브랜드",s:"셀프 프로젝트 · 로고 · 브랜딩 · 제품 · 패키지",thumb:"images/cosmetic07.png",imgs:12,pre:"images/cosmetic"},
   {t:"가상 아이돌 컴백 비주얼",s:"셀프 프로젝트 · 포스터 · 앨범"},
   {t:"프로젝트 제목",s:"한 줄 소개가 들어갈 자리"}
@@ -212,6 +221,7 @@ function openModal(i,btn){
     }
     h+='</div>';
     if(p.feed)h+=feedHTML();
+    if(p.marquee)h+=marqueeHTML(p.marquee);
     body.innerHTML=h;
   }else{
     body.innerHTML='<div class="empty">대표 이미지와 설명이 들어갈 자리</div><div class="empty" style="min-height:120px">설계 논리와 과정이 들어갈 자리</div>';
@@ -244,6 +254,17 @@ function updProg(show){
 panelEl.addEventListener("scroll",function(){updProg(true)},{passive:true});
 window.addEventListener("resize",function(){updProg(false)});
 
+/* 카드뉴스 마퀴: 같은 줄을 두 번 이어 붙여서 끊김 없이 흘러가게 함 */
+function marqueeHTML(m){
+  var a="",b="";
+  for(var k=1;k<=m.n;k++){
+    var src=m.pre+(k<10?"0":"")+k+"."+m.ext;
+    a+='<div class="mq-item"><img src="'+src+'" alt="카드뉴스 '+k+'" decoding="async" onerror="this.parentNode.remove()"></div>';
+    b+='<div class="mq-item" aria-hidden="true"><img src="'+src+'" alt="" decoding="async" onerror="this.parentNode.remove()"></div>';
+  }
+  return '<div class="mq" style="--n:'+m.n+'"><div class="mq-track">'+a+b+'</div></div>';
+}
+
 /* 피드가 좁아지며 폰 프레임으로 들어가는 구간 (상세 창 스크롤에 맞춤) */
 var feedCtl=null;
 function feedHTML(){
@@ -258,8 +279,9 @@ function initFeed(panel,on){
       phone=document.getElementById("fphone"),fade=document.getElementById("ffade"),hint=document.getElementById("fhint");
   var FR={x0:0.0292,x1:0.9591,y0:0.1913,y1:0.9897,asp:2570/5128,rad:0.115};
   var STRIP=5663/1618;   /* 피드 이미지 높이/폭 */
-  var NARROW=0.30;       /* 폭 축소가 끝나는 지점 */
-  var PHONE_IN=0.20;     /* 폰 프레임이 나타나기 시작 */
+  var NARROW=0.50;       /* 폭 축소가 끝나는 지점 (절반 가량) */
+  var PHONE_IN=0.40;     /* 폰 프레임이 나타나기 시작 */
+  var START_W=0.8;       /* 시작할 때 가로 폭 (창 폭 대비) */
   var SCROLL_END=0.94;   /* 피드가 맨 아래에 닿는 지점 */
   var vw,vh,P,ticking=false;
   function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
@@ -268,8 +290,8 @@ function initFeed(panel,on){
   function layout(){
     vw=panel.clientWidth;vh=panel.clientHeight;
     stg.style.height=vh+"px";
-    box.style.height=(vh*5.2)+"px";
-    var ph=Math.min(vh*0.9,vw*0.94/FR.asp),pw=ph*FR.asp,l=(vw-pw)/2,t=(vh-ph)/2,e=2;
+    box.style.height=(vh*6.4)+"px";
+    var cap=vw<=700?0.68:0.94,ph=Math.min(vh*0.9,vw*cap/FR.asp),pw=ph*FR.asp,l=(vw-pw)/2,t=(vh-ph)/2,e=2;
     P={w:pw,h:ph,x0:l+FR.x0*pw-e,x1:l+FR.x1*pw+e,y0:t+FR.y0*ph-e,y1:t+FR.y1*ph+e};
     phone.style.left=l+"px";phone.style.top=t+"px";phone.style.width=pw+"px";phone.style.height=ph+"px";
     render();
@@ -279,15 +301,15 @@ function initFeed(panel,on){
     var off=box.getBoundingClientRect().top-panel.getBoundingClientRect().top-panel.clientTop;
     var p=clamp(-off/(box.offsetHeight-vh),0,1);
     var k=ease(clamp(p/NARROW,0,1));
-    var L=lerp(0,P.x0,k),T=lerp(0,P.y0,k),R=lerp(vw,P.x1,k),B=lerp(vh,P.y1,k),W=R-L,H=B-T;
+    var L=lerp(vw*(1-START_W)/2,P.x0,k),T=lerp(0,P.y0,k),R=lerp(vw*(1+START_W)/2,P.x1,k),B=lerp(vh,P.y1,k),W=R-L,H=B-T;
     fwin.style.left=L+"px";fwin.style.top=T+"px";fwin.style.width=W+"px";fwin.style.height=H+"px";
     var rr=k*FR.rad*P.w;
     fwin.style.borderRadius="0 0 "+rr+"px "+rr+"px";
     var s=clamp((p-NARROW)/(SCROLL_END-NARROW),0,1),maxY=Math.max(0,W*STRIP-H);
     strip.style.transform="translate3d(0,"+(-s*maxY)+"px,0)";
     phone.style.opacity=ease(clamp((p-PHONE_IN)/(NARROW+0.03-PHONE_IN),0,1));
-    hint.style.opacity=1-clamp(p/0.05,0,1);
-    fade.style.opacity=1-ease(clamp(p/0.22,0,1));
+    hint.style.opacity=1-clamp(p/0.04,0,1);
+    fade.style.opacity=1-ease(clamp(p/0.17,0,1));
   }
   function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(render)}}
   panel.addEventListener("scroll",onScroll,{passive:true});
