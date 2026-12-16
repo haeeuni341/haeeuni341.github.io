@@ -124,6 +124,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes mq{to{transform:translateX(-50%)}}
 @media (hover:hover){.mq:hover .mq-track{animation-play-state:paused}}
 @media (prefers-reduced-motion:reduce){.mq{overflow-x:auto}.mq-track{animation:none}}
+
+/* 프로젝트 4: 정보 이미지가 올라가고, 낮 장면이 확대되며 밤 장면으로 바뀌는 구간 */
+.panel.bare .phead{display:none}
+.panel.bare{height:88svh}
+.gatx{position:relative;background:#000}
+.gstage{position:sticky;top:0;overflow:hidden;background:#000}
+.gscene{position:absolute;left:0;top:0;width:0;height:0;z-index:1}
+.gscene img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.gscene .gn{opacity:0}
+.ginfo{position:absolute;display:block;z-index:3;pointer-events:none;user-select:none;-webkit-user-drag:none;will-change:transform}
 </style>
 </head>
 <body>
@@ -187,7 +197,7 @@ var PROJECTS=[
   {t:"브랜드 비주얼 아이덴티티 구축",s:"채널 로고 제작 · 비주얼 톤 정의 · 카드뉴스 디자인",thumb:"images/koreainsider01.jpg",imgs:2,pre:"images/koreainsider",ext:"jpg",feed:true,marquee:{n:13,pre:"images/cardnews",ext:"png"},links:{1:[{x:44.24,y:91.73,w:2.88,h:2.72,href:"https://www.instagram.com/koreainsider_official/",label:"Instagram"},{x:50.41,y:91.73,w:2.88,h:2.72,href:"https://www.tiktok.com/@koreainsider_official",label:"TikTok"},{x:56.58,y:91.73,w:2.88,h:2.72,href:"https://www.facebook.com/koreainsider.official/about/",label:"Facebook"}]}},
   {t:"화장품 가상 브랜드",s:"셀프 프로젝트 · 로고 · 브랜딩 · 제품 · 패키지",thumb:"images/cosmetic07.png",imgs:12,pre:"images/cosmetic"},
   {t:"가상 아이돌 컴백 비주얼",s:"셀프 프로젝트 · 포스터 · 앨범"},
-  {t:"프로젝트 제목",s:"한 줄 소개가 들어갈 자리"}
+  {t:"프로젝트 제목",s:"한 줄 소개가 들어갈 자리",gat:{day:"images/gat-day.png",info:"images/gat-info.png",night:"images/gat-night.png"}}
 ];
 var stack=document.getElementById("stack");
 PROJECTS.forEach(function(p,i){
@@ -208,9 +218,12 @@ function openModal(i,btn){
   document.getElementById("mTitle").textContent=PROJECTS[i].t;
   document.getElementById("mSub").textContent=PROJECTS[i].s;
   var p=PROJECTS[i],body=document.getElementById("mBody"),panel=document.getElementById("panel");
-  panel.classList.toggle("wide",!!p.imgs);
+  panel.classList.toggle("wide",!!(p.imgs||p.gat));
+  panel.classList.toggle("bare",!!p.gat);
   panel.scrollTop=0;
-  if(p.imgs){
+  if(p.gat){
+    body.innerHTML=gatHTML(p.gat);
+  }else if(p.imgs){
     var h='<div class="gal">';
     var ex=p.ext||"png";
     for(var k=1;k<=p.imgs;k++){
@@ -228,6 +241,7 @@ function openModal(i,btn){
   }
   modal.classList.add("open");
   initFeed(panel,!!p.feed);
+  initGat(panel,p.gat);
   document.body.style.overflow="hidden";
   document.getElementById("mClose").focus();
 }
@@ -253,6 +267,57 @@ function updProg(show){
 }
 panelEl.addEventListener("scroll",function(){updProg(true)},{passive:true});
 window.addEventListener("resize",function(){updProg(false)});
+
+/* 프로젝트 4: 시작 화면(정보 이미지 + 낮 장면) → 정보가 위로 올라가며 낮 장면 확대 → 밤 장면으로 교체 */
+function gatHTML(g){
+  return '<div class="gatx" id="gatx"><div class="gstage" id="gstage"><div class="gscene" id="gscene"><img id="gday" src="'+g.day+'" alt="버스정류장에 앉아 있는 GAT Friends 캐릭터들" draggable="false"><img class="gn" id="gnight" src="'+g.night+'" alt="" draggable="false"></div><img class="ginfo" id="ginfo" src="'+g.info+'" alt="GAT Friends. Character & 3D Designer, 2026.01 - Present. 프로젝트 소개" draggable="false"></div></div>';
+}
+function initGat(panel,g){
+  if(!g)return;
+  killFeed();
+  var box=document.getElementById("gatx"),stg=document.getElementById("gstage"),
+      scene=document.getElementById("gscene"),day=document.getElementById("gday"),
+      night=document.getElementById("gnight"),info=document.getElementById("ginfo");
+  var A_PART=1/8;       /* 정보가 올라가고 확대되는 스크롤 길이 (시작 장면 높이 대비) */
+  var B_PART=0.4;       /* 낮 → 밤으로 바뀌는 스크롤 길이 (창 높이 대비) */
+  var C_PART=0.5;       /* 밤 장면이 고정된 채 머무는 길이 (창 높이 대비) */
+  var vw,vh,G,ticking=false;
+  function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+  function lerp(a,b,t){return a+(b-a)*t}
+  function ease(t){return -(Math.cos(Math.PI*t)-1)/2}
+  function ratio(im,d){return im.naturalWidth?im.naturalWidth/im.naturalHeight:d}
+  function layout(){
+    vw=panel.clientWidth;vh=panel.clientHeight;
+    var a3=ratio(info,4000/3095),as=ratio(day,1484/1060);
+    /* 정보 이미지 틀: 창 안에 통째로 들어오게 */
+    var fw=Math.min(vw,vh*a3),fh=fw/a3,fl=(vw-fw)/2,ft=(vh-fh)/2;
+    /* 낮 장면: 시작은 틀의 가로 폭에 맞추고 아래쪽에 붙임, 끝은 창을 꽉 채움 */
+    var sw0=fw,sh0=fw/as,sw1=Math.max(vw,vh*as),sh1=sw1/as;
+    var dA=Math.max(90,sh0*A_PART),dB=vh*B_PART,dC=vh*C_PART;
+    G={fl:fl,ft:ft,fw:fw,fh:fh,sw0:sw0,sh0:sh0,sw1:sw1,sh1:sh1,cy0:ft+fh-sh0/2,dA:dA,dB:dB,dC:dC};
+    stg.style.height=vh+"px";
+    box.style.height=(vh+dA+dB+dC)+"px";
+    info.style.left=fl+"px";info.style.top=ft+"px";info.style.width=fw+"px";info.style.height=fh+"px";
+    render();
+  }
+  function render(){
+    ticking=false;
+    var off=-(box.getBoundingClientRect().top-panel.getBoundingClientRect().top-panel.clientTop);
+    var y=clamp(off,0,G.dA+G.dB+G.dC);
+    var k=clamp(y/G.dA,0,1);
+    info.style.transform="translate3d(0,"+(-k*(G.ft+G.fh))+"px,0)";
+    var w=lerp(G.sw0,G.sw1,k),h=lerp(G.sh0,G.sh1,k),cy=lerp(G.cy0,vh/2,k);
+    scene.style.width=w+"px";scene.style.height=h+"px";
+    scene.style.left=(vw-w)/2+"px";scene.style.top=(cy-h/2)+"px";
+    night.style.opacity=ease(clamp((y-G.dA)/G.dB,0,1));
+  }
+  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(render)}}
+  panel.addEventListener("scroll",onScroll,{passive:true});
+  window.addEventListener("resize",layout);
+  info.addEventListener("load",layout);day.addEventListener("load",layout);
+  feedCtl={stop:function(){panel.removeEventListener("scroll",onScroll);window.removeEventListener("resize",layout)}};
+  layout();
+}
 
 /* 카드뉴스 마퀴: 같은 줄을 두 번 이어 붙여서 끊김 없이 흘러가게 함 */
 function marqueeHTML(m){
