@@ -134,7 +134,35 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gscene img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 .gscene .gn{opacity:0}
 .ginfo{position:absolute;display:block;z-index:3;pointer-events:none;user-select:none;-webkit-user-drag:none;will-change:transform}
+
+/* 프로젝트 4 카드: 로고 (로고 이미지는 여백을 자르지 않아서 여백만큼 밖으로 보정) */
+.shot{container-type:inline-size}
+.shot{position:relative}
+.shot .pic{position:relative}
+.shot .pic.hl{position:absolute;inset:0;width:auto;height:auto}
+.shot .pic .clogo{position:absolute;width:26cqw;height:auto;right:-1.15cqw;bottom:2.08cqw;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+
+/* 프로젝트 4: 캐릭터 소개 (막대선 + 글) */
+.glines,.gnotes{position:absolute;z-index:2;opacity:0;pointer-events:none}
+.glines svg{display:block;width:100%;height:100%;overflow:visible}
+.gl{opacity:.45;transition:opacity .3s}
+.gl polyline{fill:none;stroke:#fff;stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.gl circle{fill:#fff}
+.gl.on,.gl.hv{opacity:1}
+.gnotes{--gf:clamp(12.5px,.98vw,14.5px);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;color:#fff}
+.gnote{position:absolute;width:20%;bottom:71.7%;word-break:keep-all;overflow-wrap:break-word;pointer-events:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.gnote.r{text-align:right;transform-origin:100% 100%}
+.gnote.l{text-align:left;transform-origin:0 100%}
+.gnote b{display:block;font-weight:700;font-size:calc(var(--gf) + 1px);line-height:1.4;margin-bottom:3px}
+.gnote span{display:block;font-weight:400;font-size:var(--gf);line-height:1.5}
+.gnote em{display:block;font-style:normal;font-weight:400;font-size:calc(var(--gf) - 1.5px);line-height:1.5;color:var(--accent);margin-top:4px}
+@media (hover:hover){.gnotes:not(.mob) .gnote:hover{transform:scale(1.06)}}
+.gnotes.mob{--gf:13px}
+.gnotes.mob .gnote{left:16px;right:16px;width:auto;max-width:460px;bottom:auto;top:6%;text-align:left;opacity:0;transform:none}
+.gnotes.mob .gnote.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.gnote,.gl{transition:none}}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
 </head>
 <body>
 
@@ -197,14 +225,19 @@ var PROJECTS=[
   {t:"브랜드 비주얼 아이덴티티 구축",s:"채널 로고 제작 · 비주얼 톤 정의 · 카드뉴스 디자인",thumb:"images/koreainsider01.jpg",imgs:2,pre:"images/koreainsider",ext:"jpg",feed:true,marquee:{n:13,pre:"images/cardnews",ext:"png"},links:{1:[{x:44.24,y:91.73,w:2.88,h:2.72,href:"https://www.instagram.com/koreainsider_official/",label:"Instagram"},{x:50.41,y:91.73,w:2.88,h:2.72,href:"https://www.tiktok.com/@koreainsider_official",label:"TikTok"},{x:56.58,y:91.73,w:2.88,h:2.72,href:"https://www.facebook.com/koreainsider.official/about/",label:"Facebook"}]}},
   {t:"화장품 가상 브랜드",s:"셀프 프로젝트 · 로고 · 브랜딩 · 제품 · 패키지",thumb:"images/cosmetic07.png",imgs:12,pre:"images/cosmetic"},
   {t:"가상 아이돌 컴백 비주얼",s:"셀프 프로젝트 · 포스터 · 앨범"},
-  {t:"프로젝트 제목",s:"한 줄 소개가 들어갈 자리",gat:{day:"images/gat-day.png",info:"images/gat-info.png",night:"images/gat-night.png"}}
+  {t:"브랜드 마스코트 캐릭터",s:"캐릭터 기획 · 3D 모델링 · 애셋 · 콘텐츠 디자인",thumb:"images/gat-day.png",pos:"50% 75%",logo:"images/gat-logo.png",
+    gat:{day:"images/gat-day.png",info:"images/gat-info.png",night:"images/gat-night.png",chars:[
+      {n:"지아 (G-Ah)",d:"한국 생활에 먼저 적응해 지누의 든든한 길잡이가 되어주는 선배.",r:"한국 생활에 익숙한 외국인 고객을 대표하는 캐릭터"},
+      {n:"지누 (G-Nu)",d:"외계 행성에서 지구로 온, 한국 생활에 적응 중인 외계인 유학생.",r:"한국에 금방 정착한 외국인 고객을 대표하는 캐릭터"},
+      {n:"짐 (Gim)",d:"지누의 기분에 따라 잎의 모습이 달라지는 특별한 반려 식물.",r:"지누와 함께하는 작고 소중한 반려 식물"},
+      {n:"가티 (GATi)",d:"모든 언어를 이해하고 소통하는 똑똑한 AI 도우미.",r:"GAT(회사)의 전문성과 기술력, 글로벌 소통 역량을 상징하는 캐릭터"}]}}
 ];
 var stack=document.getElementById("stack");
 PROJECTS.forEach(function(p,i){
   var s=document.createElement("div");
   s.className="slot";
   s.style.setProperty("--i",i);
-  s.innerHTML='<article class="card"><div class="shot">'+(p.thumb?'<span class="pic"><img src="'+p.thumb+'" alt=""></span>':'<span>이미지</span>')+'</div><div class="meta"><span class="num">0'+(i+1)+'</span><div><h3></h3><p></p></div><button class="more-btn" type="button">자세히 보기 +</button></div></article>';
+  s.innerHTML='<article class="card"><div class="shot">'+(p.thumb?'<span class="pic'+(p.logo?' hl':'')+'"><img src="'+p.thumb+'" alt=""'+(p.pos?' style="object-position:'+p.pos+'"':'')+'>'+(p.logo?'<img class="clogo" src="'+p.logo+'" alt="GAT Friends 로고">':'')+'</span>':'<span>이미지</span>')+'</div><div class="meta"><span class="num">0'+(i+1)+'</span><div><h3></h3><p></p></div><button class="more-btn" type="button">자세히 보기 +</button></div></article>';
   s.querySelector("h3").textContent=p.t;
   s.querySelector("p").textContent=p.s;
   s.querySelector("button").addEventListener("click",function(e){openModal(i,e.currentTarget)});
@@ -268,37 +301,69 @@ function updProg(show){
 panelEl.addEventListener("scroll",function(){updProg(true)},{passive:true});
 window.addEventListener("resize",function(){updProg(false)});
 
-/* 프로젝트 4: 시작 화면(정보 이미지 + 낮 장면) → 정보가 위로 올라가며 낮 장면 확대 → 밤 장면으로 교체 */
+/* 프로젝트 4: 시작 화면(정보 이미지 + 낮 장면) → 정보가 위로 올라가며 낮 장면 확대 → 밤 장면으로 교체 → 캐릭터 소개 */
+var GAT_HEADS=[[625,535],[750,558],[846,688],[915,588]];   /* 캐릭터 머리 위치 (장면 이미지 1484x1060 기준) */
+var GAT_ENDS=[356,698,787,1128];                           /* PC: 선이 글 아래에 닿는 x */
+function gatEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function gatHTML(g){
-  return '<div class="gatx" id="gatx"><div class="gstage" id="gstage"><div class="gscene" id="gscene"><img id="gday" src="'+g.day+'" alt="버스정류장에 앉아 있는 GAT Friends 캐릭터들" draggable="false"><img class="gn" id="gnight" src="'+g.night+'" alt="" draggable="false"></div><img class="ginfo" id="ginfo" src="'+g.info+'" alt="GAT Friends. Character & 3D Designer, 2026.01 - Present. 프로젝트 소개" draggable="false"></div></div>';
+  var notes="",lines="",cols=[[4,"r"],[27,"r"],[53,"l"],[76,"l"]],i;
+  for(i=0;i<(g.chars||[]).length&&i<4;i++){
+    var c=g.chars[i];
+    notes+='<div class="gnote '+cols[i][1]+'" data-i="'+i+'" style="left:'+cols[i][0]+'%"><b>'+gatEsc(c.n)+'</b><span>'+gatEsc(c.d)+'</span><em>'+gatEsc(c.r)+'</em></div>';
+    lines+='<g class="gl" data-i="'+i+'"><polyline points=""></polyline><circle r="3.5" cx="0" cy="0"></circle></g>';
+  }
+  return '<div class="gatx" id="gatx"><div class="gstage" id="gstage"><div class="gscene" id="gscene"><img id="gday" src="'+g.day+'" alt="버스정류장에 앉아 있는 GAT Friends 캐릭터들" draggable="false"><img class="gn" id="gnight" src="'+g.night+'" alt="" draggable="false"></div>'
+    +'<div class="glines" id="glines"><svg viewBox="0 0 1484 1060" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg></div>'
+    +'<div class="gnotes" id="gnotes">'+notes+'</div>'
+    +'<img class="ginfo" id="ginfo" src="'+g.info+'" alt="GAT Friends. Character & 3D Designer, 2026.01 - Present. 프로젝트 소개" draggable="false"></div></div>';
 }
 function initGat(panel,g){
   if(!g)return;
   killFeed();
   var box=document.getElementById("gatx"),stg=document.getElementById("gstage"),
       scene=document.getElementById("gscene"),day=document.getElementById("gday"),
-      night=document.getElementById("gnight"),info=document.getElementById("ginfo");
+      night=document.getElementById("gnight"),info=document.getElementById("ginfo"),
+      lines=document.getElementById("glines"),notes=document.getElementById("gnotes");
+  var gls=[].slice.call(lines.querySelectorAll(".gl")),gns=[].slice.call(notes.querySelectorAll(".gnote"));
   var A_PART=1/8;       /* 정보가 올라가고 확대되는 스크롤 길이 (시작 장면 높이 대비) */
   var B_PART=0.4;       /* 낮 → 밤으로 바뀌는 스크롤 길이 (창 높이 대비) */
-  var C_PART=0.5;       /* 밤 장면이 고정된 채 머무는 길이 (창 높이 대비) */
-  var vw,vh,G,ticking=false;
+  var C_PC=0.35;        /* PC: 밤 장면이 고정된 채 머무는 길이 (창 높이 대비) */
+  var C_MOB=0.8;        /* 모바일: 캐릭터 4명을 하나씩 소개하는 길이 (창 높이 대비) */
+  var vw,vh,G,mob=false,act=-1,ticking=false;
   function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
   function lerp(a,b,t){return a+(b-a)*t}
   function ease(t){return -(Math.cos(Math.PI*t)-1)/2}
   function ratio(im,d){return im.naturalWidth?im.naturalWidth/im.naturalHeight:d}
+  function rect(el,l,t,w,h){el.style.left=l+"px";el.style.top=t+"px";el.style.width=w+"px";el.style.height=h+"px"}
   function layout(){
     vw=panel.clientWidth;vh=panel.clientHeight;
     var a3=ratio(info,4000/3095),as=ratio(day,1484/1060);
-    /* 정보 이미지 틀: 창 안에 통째로 들어오게 */
     var fw=Math.min(vw,vh*a3),fh=fw/a3,fl=(vw-fw)/2,ft=(vh-fh)/2;
-    /* 낮 장면: 시작은 틀의 가로 폭에 맞추고 아래쪽에 붙임, 끝은 창을 꽉 채움 */
     var sw0=fw,sh0=fw/as,sw1=Math.max(vw,vh*as),sh1=sw1/as;
-    var dA=Math.max(90,sh0*A_PART),dB=vh*B_PART,dC=vh*C_PART;
-    G={fl:fl,ft:ft,fw:fw,fh:fh,sw0:sw0,sh0:sh0,sw1:sw1,sh1:sh1,cy0:ft+fh-sh0/2,dA:dA,dB:dB,dC:dC};
+    mob=vw<sw1*0.8;   /* 세로로 긴 화면(폰, 태블릿 세로)이면 글을 하나씩 보여줌 */
+    var dA=Math.max(90,sh0*A_PART),dB=vh*B_PART,dC=vh*(mob?C_MOB:C_PC);
+    G={ft:ft,fh:fh,sw0:sw0,sh0:sh0,sw1:sw1,sh1:sh1,cy0:ft+fh-sh0/2,dA:dA,dB:dB,dC:dC};
     stg.style.height=vh+"px";
     box.style.height=(vh+dA+dB+dC)+"px";
-    info.style.left=fl+"px";info.style.top=ft+"px";info.style.width=fw+"px";info.style.height=fh+"px";
+    rect(info,fl,ft,fw,fh);
+    var sl=(vw-sw1)/2,st=(vh-sh1)/2;
+    rect(lines,sl,st,sw1,sh1);
+    if(mob)rect(notes,0,0,vw,vh);else rect(notes,sl,st,sw1,sh1);
+    notes.classList.toggle("mob",mob);
+    gns.forEach(function(n,i){n.style.left=mob?"":[4,27,53,76][i]+"%"});
+    gls.forEach(function(g,i){
+      var h=GAT_HEADS[i],x=h[0],y=h[1]-8,pts=mob?[[x,y],[x,362]]:[[x,y],[x,456],[GAT_ENDS[i],306]];
+      g.querySelector("polyline").setAttribute("points",pts.map(function(q){return q[0]+","+q[1]}).join(" "));
+      var c=g.querySelector("circle");c.setAttribute("cx",x);c.setAttribute("cy",y);
+    });
+    act=-1;
     render();
+  }
+  function setActive(i){
+    if(i===act)return;
+    act=i;
+    gns.forEach(function(n,j){n.classList.toggle("on",!mob||j===i)});
+    gls.forEach(function(l,j){l.classList.toggle("on",mob&&j===i)});
   }
   function render(){
     ticking=false;
@@ -309,9 +374,17 @@ function initGat(panel,g){
     var w=lerp(G.sw0,G.sw1,k),h=lerp(G.sh0,G.sh1,k),cy=lerp(G.cy0,vh/2,k);
     scene.style.width=w+"px";scene.style.height=h+"px";
     scene.style.left=(vw-w)/2+"px";scene.style.top=(cy-h/2)+"px";
-    night.style.opacity=ease(clamp((y-G.dA)/G.dB,0,1));
+    var q=ease(clamp((y-G.dA)/G.dB,0,1));
+    night.style.opacity=q;
+    lines.style.opacity=q;
+    notes.style.opacity=clamp((q-0.35)/0.65,0,1);
+    setActive(mob?Math.floor(clamp((y-G.dA-G.dB)/G.dC,0,0.9999)*gns.length):-2);
   }
   function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(render)}}
+  gns.forEach(function(n,i){
+    n.addEventListener("mouseenter",function(){if(!mob)gls[i].classList.add("hv")});
+    n.addEventListener("mouseleave",function(){gls[i].classList.remove("hv")});
+  });
   panel.addEventListener("scroll",onScroll,{passive:true});
   window.addEventListener("resize",layout);
   info.addEventListener("load",layout);day.addEventListener("load",layout);
