@@ -135,6 +135,32 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gscene .gn{opacity:0}
 .ginfo{position:absolute;display:block;z-index:3;pointer-events:none;user-select:none;-webkit-user-drag:none;will-change:transform}
 
+/* 프로젝트 4: 가티 소개 카드 (밤 장면 위로 날아와 자리 잡음) → 로고 → 컬러 팔레트 */
+.gstage{perspective:1500px;perspective-origin:50% 40%}
+.gcard{--gf:clamp(13px,1.02vw,15.5px);position:absolute;left:50%;top:50%;z-index:5;width:min(1040px,92%);border-radius:32px;background:rgba(0,0,0,.8);padding:clamp(22px,3.4vw,52px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;opacity:0;visibility:hidden;will-change:transform,opacity;transform:translate(-50%,-50%);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;color:#f2f2ee}
+.gcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.12) 38%,rgba(255,255,255,.05) 60%,rgba(255,255,255,.6));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+#gati-motion{width:100%;max-width:420px;margin:0 auto}
+.gmo{display:block;width:100%;height:auto;overflow:visible}
+.gtxt{display:flex;flex-direction:column;gap:clamp(14px,2.2vh,26px)}
+.gtxt section{opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.gcard.in .gtxt section{opacity:1;transform:none}
+.gcard.in .gtxt section:nth-child(2){transition-delay:.15s}
+.gcard.in .gtxt section:nth-child(3){transition-delay:.3s}
+.gtxt h3{margin:0 0 .5em;font-size:calc(var(--gf) - 1.5px);font-weight:600;letter-spacing:.06em;color:var(--accent)}
+.gtxt p{margin:0;font-size:var(--gf);line-height:1.7;font-weight:400;color:#f2f2ee;word-break:keep-all;overflow-wrap:break-word}
+.gcard.stk{grid-template-columns:1fr;gap:14px;padding:22px 20px;width:92%}
+.gcard.stk #gati-motion{max-width:min(46vw,210px)}
+.gcard.stk .gtxt{gap:12px}
+.gcard.stk .gtxt p{font-size:12.5px;line-height:1.6}
+.gcard.stk .gtxt h3{font-size:11px;margin-bottom:.3em}
+@media(prefers-reduced-motion:reduce){.gcard .gtxt section{opacity:1;transform:none}}
+.gbrand{position:relative;background:#000;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif}
+.glogo{min-height:72svh;display:grid;place-items:center}
+.glogo img{display:block;width:clamp(320px,48vw,640px);height:auto;user-select:none;-webkit-user-drag:none}
+.gcolors{display:flex;height:clamp(110px,15vw,210px)}
+.gcolors div{flex:1;display:grid;place-items:center;font-weight:500;font-size:clamp(12px,1.15vw,17px);line-height:1;letter-spacing:.02em}
+.gtail{height:clamp(48px,12svh,110px);background:#000}
+
 /* 프로젝트 4 카드: 로고 (로고 이미지는 여백을 자르지 않아서 여백만큼 밖으로 보정) */
 .shot{container-type:inline-size}
 .shot{position:relative}
@@ -305,6 +331,52 @@ window.addEventListener("resize",function(){updProg(false)});
 var GAT_HEADS=[[625,535],[750,558],[846,688],[915,588]];   /* 캐릭터 머리 위치 (장면 이미지 1484x1060 기준) */
 var GAT_ENDS=[356,698,787,1128];                           /* PC: 선이 글 아래에 닿는 x */
 function gatEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+var GATI_SVG=`<svg viewBox="30 90 1182 850" class="gmo" role="img" aria-label="말풍선이 눈, 안경, 손, 갓을 차례로 갖추며 캐릭터 가티가 되는 애니메이션">
+<g data-g="handL"><path fill="#7f47dd" d="M209.6 897.9C238.8 892.5 255.7 858.3 250.2 815.5C248.9 806.0 248.3 806.7 255.5 808.6C279.1 814.8 300.4 803.1 300.3 784.0C300.3 764.8 276.2 734.4 252.3 723.3C205.1 701.5 151.0 731.9 136.9 788.1C133.9 800.3 133.1 824.5 135.5 836.0C143.6 876.1 176.9 903.9 209.6 897.9Z"/></g><g data-g="handR"><path fill="#7f47dd" d="M1050.5 897.5C1112.0 884.6 1128.5 788.5 1077.5 740.2C1042.0 706.5 995.3 707.9 962.1 743.5C935.4 772.2 934.7 799.3 960.6 807.5C967.0 809.5 980.9 809.6 987.3 807.6L992.1 806.2L991.3 813.8C985.4 871.4 1009.9 906.0 1050.5 897.5Z"/></g>
+<g data-g="body"><path data-g="bubble" fill="#fff" d="M674.5 897.5C837.7 878.1 946.2 788.6 961.9 660.5C971.5 582.2 948.8 498.2 904.2 447.2L898.7 441.0L900.3 367.2C901.1 326.7 901.7 293.4 901.6 293.3C901.4 293.1 873.7 308.6 839.9 327.7C806.1 346.7 778.0 362.3 777.5 362.2C777.0 362.2 769.3 359.6 760.5 356.5C698.6 334.7 627.2 327.6 562.5 337.0C384.4 362.7 258.9 519.8 286.5 682.1C306.5 798.9 418.2 884.6 568.0 897.9C574.9 898.5 581.9 899.2 583.5 899.4C592.0 900.5 661.3 899.1 674.5 897.5Z"/>
+<circle data-g="mid" cx="617.5" cy="616" r="27" fill="#1d2a47" opacity="0"/>
+<g data-g="eL"><ellipse cx="505" cy="616" rx="27" ry="36" fill="#1d2a47"/></g><g data-g="eR"><ellipse cx="730" cy="616" rx="27" ry="36" fill="#1d2a47"/></g>
+<g fill="none" stroke="#7f47dd" stroke-width="17.5"><circle data-g="gL" cx="495.8" cy="616.3" r="95.3" pathLength="1" stroke-dasharray="1" transform="rotate(-90 495.8 616.3)"/><circle data-g="gR" cx="740" cy="616.3" r="95.3" pathLength="1" stroke-dasharray="1" transform="rotate(-90 740 616.3)"/></g></g>
+<g data-g="hat"><path fill="#394066" d="M671.5 291.0C714.3 288.9 792.3 281.0 794.9 278.4C795.7 277.6 772.1 267.0 761.0 263.2C742.8 257.0 718.0 252.0 705.2 252.0L700.1 252.0L698.7 247.2C698.0 244.6 691.3 218.5 683.9 189.3L670.5 136.0L622.5 136.0L574.5 136.0L559.9 193.3L545.4 250.5L531.9 251.7C502.4 254.4 467.7 265.4 453.1 276.8L450.7 278.7L458.6 279.9C525.7 289.9 606.5 294.1 671.5 291.0Z"/></g>
+</svg>`;
+var GATI_CARD='<div class="gcard" id="gcard"><div id="gati-motion">'+GATI_SVG+'</div><div class="gtxt">'
+  +'<section><h3>Naming</h3><p>회사명 GAT에 소문자 \'i\'를 결합해 GATi로 명명했습니다. \'GATi\'는 한국어 \'같이\'의 발음을 연상시키는 네이밍으로, 함께 소통하고 성장한다는 브랜드의 지향점을 담았습니다.</p></section>'
+  +'<section><h3>Form &amp; Motif</h3><p>캐릭터의 형태는 소통의 매개체인 말풍선에서 착안했습니다. 여기에 회사명 GAT에서 연상되는 전통 모자 \'갓(Gat)\'을 더해 브랜드 정체성을 시각화했습니다.</p></section>'
+  +'<section><h3>Design Intent</h3><p>다양한 언어로 정보를 전달하고 고객과의 원활한 소통을 돕는 GAT의 서비스를 AI 캐릭터로 표현했습니다.</p></section>'
+  +'</div></div>';
+var GAT_BRAND='<div class="gbrand"><div class="glogo"><img src="images/gat-logo.png" alt="GAT Friends 로고" draggable="false"></div>'
+  +'<div class="gcolors"><div style="background:#1d2a47;color:#fff">#1d2a47</div><div style="background:#7f47dd;color:#fff">#7f47dd</div><div style="background:#ffd9f1;color:#1d2a47">#ffd9f1</div><div style="background:#e1d7ff;color:#1d2a47">#e1d7ff</div></div>'
+  +'<div class="gtail"></div></div>';
+/* 가티가 말풍선에서 캐릭터가 되는 모션: 점이 한 번 튀고 → 눈 → 안경 → 손 → 갓. go(1)=재생, go(-3)=되감기 */
+function gatiMotion(root){
+  var D=4830,all=[],CUT=1700,SHIFT=370;
+  var out='cubic-bezier(.2,.8,.2,1)',s=function(x,y){if(y===undefined)y=x;return {transform:'scale('+x+','+y+')'}},
+      m=function(x,y,r,k){r=r||0;k=k===undefined?1:k;return {transform:'translate('+x+'px,'+y+'px) rotate('+r+'deg) scale('+k+')'}};
+  function T(id,ks,o){
+    var el=root.querySelector('[data-g='+id+']');if(!el)return;
+    if(o){el.style.transformBox='view-box';el.style.transformOrigin=o}
+    var f=ks.map(function(a){var t=a[0]>=CUT?a[0]-SHIFT:a[0];return Object.assign({offset:t/D,easing:a[2]||'ease-in-out'},a[1])});
+    if(f[0].offset>0)f.unshift(Object.assign({},f[0],{offset:0}));
+    if(f[f.length-1].offset<1)f.push(Object.assign({},f[f.length-1],{offset:1}));
+    var an=el.animate(f,{duration:D,fill:'both'});an.pause();an.currentTime=0;all.push(an);
+  }
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(reduce){all.forEach(function(a){a.cancel()});return {go:function(){},stop:function(){}}}
+  /* 점: 나타나서 위로 한 번 튀었다 내려옴 */
+  function dot(d,y){return [[700+d,s(0),out],[860+d,s(1,y)],[1050+d,{transform:'translateY(-38px) scale(1,'+y+')'}],[1230+d,s(1,y)]]}
+  function blink(t){return [[t,s(1)],[t+70,s(1.08,.1)],[t+170,s(1)]]}
+  function eye(d){return dot(d,.75).concat([[1980,s(1,.75),out],[2160,s(1.1,1.12)],[2280,s(1)]],blink(2440),blink(4250))}
+  T('bubble',[[150,s(0),out],[420,s(1.09)],[560,s(.97)],[680,s(1)]],'901px 293px');
+  T('eL',eye(0),'505px 616px');T('eR',eye(240),'730px 616px');
+  T('mid',dot(120,1).map(function(a){return [a[0],Object.assign({},a[1],{opacity:1}),a[2]]}).concat([[1880,Object.assign(s(1),{opacity:1})],[2040,Object.assign(s(0),{opacity:1})]]),'617.5px 616px');
+  [['gL',0],['gR',160]].forEach(function(a){var id=a[0],d=a[1];T(id,[[2650+d,{strokeDashoffset:1,opacity:0}],[2651+d,{strokeDashoffset:1,opacity:1}],[3050+d,{strokeDashoffset:0,opacity:1}]])});
+  T('handL',[[3280,m(240,-60,50,0),out],[3520,m(-22,0,-8,1.1)],[3660,m(0,0)]],'217px 807px');
+  T('handR',[[3320,m(-240,-60,-50,0),out],[3560,m(22,0,8,1.1)],[3700,m(0,0)],[4180,m(0,0)],[4340,m(62,-96,24)],[4480,m(48,-96,-12)],[4620,m(62,-96,24)],[4760,m(48,-96,-12)],[4900,m(62,-96,24)],[5150,m(0,0)]],'1024px 807px');
+  T('hat',[[3360,s(0),out],[3600,s(1.14)],[3730,s(.95)],[3840,s(1)]],'622px 290px');
+  T('body',[[3320,s(1)],[3480,s(1.03,.97)],[3620,s(.99,1.015)],[3760,s(1)]],'622px 900px');
+  function go(r){all.forEach(function(a){var t=a.currentTime;if(r>0?t>=D:t<=0)return;a.playbackRate=r;a.play()})}
+  return {go:go,stop:function(){all.forEach(function(a){a.cancel()})}};
+}
 function gatHTML(g){
   var notes="",lines="",cols=[[4,"r"],[27,"r"],[53,"l"],[76,"l"]],i;
   for(i=0;i<(g.chars||[]).length&&i<4;i++){
@@ -315,7 +387,7 @@ function gatHTML(g){
   return '<div class="gatx" id="gatx"><div class="gstage" id="gstage"><div class="gscene" id="gscene"><img id="gday" src="'+g.day+'" alt="버스정류장에 앉아 있는 GAT Friends 캐릭터들" draggable="false"><img class="gn" id="gnight" src="'+g.night+'" alt="" draggable="false"></div>'
     +'<div class="glines" id="glines"><svg viewBox="0 0 1484 1060" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg></div>'
     +'<div class="gnotes" id="gnotes">'+notes+'</div>'
-    +'<img class="ginfo" id="ginfo" src="'+g.info+'" alt="GAT Friends. Character & 3D Designer, 2026.01 - Present. 프로젝트 소개" draggable="false"></div></div>';
+    +'<img class="ginfo" id="ginfo" src="'+g.info+'" alt="GAT Friends. Character & 3D Designer, 2026.01 - Present. 프로젝트 소개" draggable="false">'+GATI_CARD+'</div></div>'+GAT_BRAND;
 }
 function initGat(panel,g){
   if(!g)return;
@@ -323,12 +395,16 @@ function initGat(panel,g){
   var box=document.getElementById("gatx"),stg=document.getElementById("gstage"),
       scene=document.getElementById("gscene"),day=document.getElementById("gday"),
       night=document.getElementById("gnight"),info=document.getElementById("ginfo"),
-      lines=document.getElementById("glines"),notes=document.getElementById("gnotes");
+      lines=document.getElementById("glines"),notes=document.getElementById("gnotes"),
+      card=document.getElementById("gcard"),motion=gatiMotion(document.getElementById("gati-motion")),arrived=false,
+      reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
   var gls=[].slice.call(lines.querySelectorAll(".gl")),gns=[].slice.call(notes.querySelectorAll(".gnote"));
   var A_PART=1/8;       /* 정보가 올라가고 확대되는 스크롤 길이 (시작 장면 높이 대비) */
   var B_PART=0.4;       /* 낮 → 밤으로 바뀌는 스크롤 길이 (창 높이 대비) */
   var C_PC=0.35;        /* PC: 밤 장면이 고정된 채 머무는 길이 (창 높이 대비) */
   var C_MOB=0.8;        /* 모바일: 캐릭터 4명을 하나씩 소개하는 길이 (창 높이 대비) */
+  var D_PART=0.9;       /* 가티 소개 카드가 날아오는 스크롤 길이 (창 높이 대비) */
+  var E_PART=0.35;      /* 카드가 자리 잡은 뒤 머무는 길이 (창 높이 대비) */
   var vw,vh,G,mob=false,act=-1,ticking=false;
   function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
   function lerp(a,b,t){return a+(b-a)*t}
@@ -341,10 +417,11 @@ function initGat(panel,g){
     var fw=Math.min(vw,vh*a3),fh=fw/a3,fl=(vw-fw)/2,ft=(vh-fh)/2;
     var sw0=fw,sh0=fw/as,sw1=Math.max(vw,vh*as),sh1=sw1/as;
     mob=vw<sw1*0.8;   /* 세로로 긴 화면(폰, 태블릿 세로)이면 글을 하나씩 보여줌 */
-    var dA=Math.max(90,sh0*A_PART),dB=vh*B_PART,dC=vh*(mob?C_MOB:C_PC);
-    G={ft:ft,fh:fh,sw0:sw0,sh0:sh0,sw1:sw1,sh1:sh1,cy0:ft+fh-sh0/2,dA:dA,dB:dB,dC:dC};
+    var dA=Math.max(90,sh0*A_PART),dB=vh*B_PART,dC=vh*(mob?C_MOB:C_PC),dD=vh*D_PART,dE=vh*E_PART;
+    G={ft:ft,fh:fh,sw0:sw0,sh0:sh0,sw1:sw1,sh1:sh1,cy0:ft+fh-sh0/2,dA:dA,dB:dB,dC:dC,dD:dD,dE:dE};
+    card.classList.toggle("stk",vw<760);
     stg.style.height=vh+"px";
-    box.style.height=(vh+dA+dB+dC)+"px";
+    box.style.height=(vh+dA+dB+dC+dD+dE)+"px";
     rect(info,fl,ft,fw,fh);
     var sl=(vw-sw1)/2,st=(vh-sh1)/2;
     rect(lines,sl,st,sw1,sh1);
@@ -368,7 +445,7 @@ function initGat(panel,g){
   function render(){
     ticking=false;
     var off=-(box.getBoundingClientRect().top-panel.getBoundingClientRect().top-panel.clientTop);
-    var y=clamp(off,0,G.dA+G.dB+G.dC);
+    var y=clamp(off,0,G.dA+G.dB+G.dC+G.dD+G.dE);
     var k=clamp(y/G.dA,0,1);
     info.style.transform="translate3d(0,"+(-k*(G.ft+G.fh))+"px,0)";
     var w=lerp(G.sw0,G.sw1,k),h=lerp(G.sh0,G.sh1,k),cy=lerp(G.cy0,vh/2,k);
@@ -376,8 +453,16 @@ function initGat(panel,g){
     scene.style.left=(vw-w)/2+"px";scene.style.top=(cy-h/2)+"px";
     var q=ease(clamp((y-G.dA)/G.dB,0,1));
     night.style.opacity=q;
-    lines.style.opacity=q;
-    notes.style.opacity=clamp((q-0.35)/0.65,0,1);
+    var kc=clamp((y-G.dA-G.dB-G.dC)/G.dD,0,1),fo=1-clamp(kc/0.5,0,1);   /* 카드가 오면 캐릭터 소개는 사라짐 */
+    lines.style.opacity=q*fo;
+    notes.style.opacity=clamp((q-0.35)/0.65,0,1)*fo;
+    notes.style.visibility=kc>=0.5?"hidden":"";
+    var kk=Math.pow(1-kc,3);
+    card.style.visibility=kc>0?"visible":"hidden";
+    card.style.opacity=reduce?(kc>0?1:0):Math.min(1,kc/0.25);
+    card.style.transform=reduce?"translate(-50%,-50%)":"translate(-50%,-50%) translate3d(0,"+(-kk*vh*0.58)+"px,"+(-kk*900)+"px) rotateX("+(-kk*62)+"deg) scale("+(1-kk*0.35)+")";
+    var arr=kc>=0.98;
+    if(arr!==arrived){arrived=arr;card.classList.toggle("in",arr);motion.go(arr?1:-3)}
     setActive(mob?Math.floor(clamp((y-G.dA-G.dB)/G.dC,0,0.9999)*gns.length):-2);
   }
   function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(render)}}
@@ -388,7 +473,7 @@ function initGat(panel,g){
   panel.addEventListener("scroll",onScroll,{passive:true});
   window.addEventListener("resize",layout);
   info.addEventListener("load",layout);day.addEventListener("load",layout);
-  feedCtl={stop:function(){panel.removeEventListener("scroll",onScroll);window.removeEventListener("resize",layout)}};
+  feedCtl={stop:function(){panel.removeEventListener("scroll",onScroll);window.removeEventListener("resize",layout);motion.stop()}};
   layout();
 }
 
