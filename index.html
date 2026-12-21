@@ -109,12 +109,32 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ffade{position:absolute;left:0;right:0;top:0;height:55%;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,1) 0%,rgba(0,0,0,.76) 16%,rgba(0,0,0,.52) 34%,rgba(0,0,0,.3) 54%,rgba(0,0,0,.12) 76%,rgba(0,0,0,0) 100%)}
 .fhint{position:absolute;left:0;right:0;bottom:22px;z-index:3;text-align:center;font-size:11px;letter-spacing:.2em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.7);pointer-events:none}
 
+
+/* 프로젝트 바로가기 (WORK 구간, 왼쪽) */
+.pnav{position:fixed;left:clamp(14px,2vw,32px);top:50%;transform:translateY(-50%);z-index:50;opacity:0;pointer-events:none;transition:opacity .3s;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif}
+.pnav.show{opacity:1;pointer-events:auto}
+.pnav ul{list-style:none;margin:0;padding:6px 14px 6px 0;position:relative;border-radius:14px;transition:background .25s}
+.pnav ul::before{content:"";position:absolute;left:2.5px;top:22px;bottom:22px;width:1px;background:rgba(255,255,255,.4)}
+.pnav a{position:relative;display:flex;align-items:center;gap:12px;padding:11px 0 11px 22px;color:rgba(255,255,255,.45);text-decoration:none;font-weight:600;font-size:13px;line-height:1;white-space:nowrap;transition:color .25s}
+.pnav a::before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:rgba(255,255,255,.55);transition:transform .25s,background .25s}
+.pnav a.on{color:#fff}
+.pnav a.on::before{background:#fff;transform:scale(1.5)}
+.pnav .tt{max-width:0;opacity:0;overflow:hidden;transition:max-width .35s ease,opacity .25s}
+.pnav ul:hover{background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pnav ul:hover .tt,.pnav a:focus-visible .tt{max-width:380px;opacity:1}
+.pnav ul:hover a{font-size:15px;padding-left:24px;padding-right:10px}
+.pnav ul:hover a.on{font-size:17px}
+@media(max-width:900px){.pnav a .nm{display:none}.pnav .tt{display:none}.pnav a{padding-left:14px}.pnav a.on .nm{display:none}.pnav ul::before{left:2.5px}}
+
 /* 상세 창: 더 넓게 + 카드와 같은 모서리, 레일 없는 스크롤 표시 */
 .panel{border-radius:32px;scrollbar-width:none}
 .panel::-webkit-scrollbar{display:none}
 .panel.wide{width:min(1280px,100%)}
-.prog{position:sticky;top:0;height:0;z-index:4;pointer-events:none}
-.prog i{position:absolute;right:10px;top:0;width:4px;height:40px;border-radius:4px;background:rgba(255,255,255,.6);opacity:0;transition:opacity .35s;will-change:transform}
+.prog{position:sticky;top:0;height:0;z-index:40;pointer-events:none}
+.sbz{position:absolute;right:0;top:64px;width:28px;pointer-events:auto;touch-action:none;cursor:pointer}
+.sbz i{position:absolute;right:10px;top:0;width:4px;height:40px;border-radius:6px;background:rgba(255,255,255,.7);opacity:0;pointer-events:none;transition:opacity .25s,width .15s,right .15s;will-change:transform}
+.sbz:hover i,.sbz.drag i{opacity:1;width:7px;right:8px}
+.sbz.drag{cursor:grabbing}
 
 /* 카드뉴스가 가로로 계속 흘러가는 구간 */
 .mq{position:relative;overflow:hidden;background:#000;padding:clamp(56px,9vw,120px) 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
@@ -156,11 +176,54 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gcard.stk .gtxt h3{font-size:13px;margin-bottom:.3em}
 @media(prefers-reduced-motion:reduce){.gcard .gtxt section{opacity:1;transform:none}}
 .gbrand{position:relative;background:#000;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif}
-.glogo{min-height:72svh;display:grid;place-items:center}
+.glogo{padding:clamp(40px,8svh,88px) 0;display:grid;place-items:center}
 .glogo img{display:block;width:clamp(80px,12vw,160px);height:auto;user-select:none;-webkit-user-drag:none}
 .gcolors{display:flex;height:clamp(60px,8vw,112px)}
 .gcolors div{flex:1;display:grid;place-items:center;font-weight:500;font-size:clamp(12px,1.15vw,17px);line-height:1;letter-spacing:.02em}
 .gtail{height:clamp(48px,12svh,110px);background:#000}
+/* 05 포즈 확장 및 비주얼 규칙 */
+.gpose{position:relative;background:#000;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;color:#fff}
+.gpstage{position:sticky;top:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3.4vh,34px);padding:clamp(60px,9vh,84px) clamp(18px,5vw,64px) clamp(18px,4vh,40px)}
+.gphead{max-width:1080px}
+.gphead h2{margin:0 0 clamp(10px,1.8vh,18px);font-weight:700;font-size:clamp(20px,2.4vw,32px);line-height:1.25;letter-spacing:-.01em}
+.gphead p{margin:0;max-width:760px;font-weight:400;font-size:clamp(12.5px,.98vw,14.5px);line-height:1.7;color:rgba(255,255,255,.72);word-break:keep-all;overflow-wrap:break-word}
+.gphead p+p{margin-top:.5em}
+.gpflow{list-style:none;margin:0;padding:0;max-width:1080px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.gpflow::before,.gpflow::after{content:"";position:absolute;left:3px;right:calc(20% - 3px);top:3px;height:1px;background:rgba(255,255,255,.2)}
+.gpflow::after{background:var(--accent);transform-origin:0 50%;transform:scaleX(0);transition:transform 1.5s linear}
+.gpflow.go::after{transform:scaleX(1)}
+.gpflow li{position:relative;padding-top:22px;opacity:.25;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.gpflow.go li{opacity:1;transform:none}
+.gpflow.go li:nth-child(2){transition-delay:.375s}.gpflow.go li:nth-child(3){transition-delay:.75s}.gpflow.go li:nth-child(4){transition-delay:1.125s}.gpflow.go li:nth-child(5){transition-delay:1.5s}
+.gpflow li i{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);transition:background .3s,transform .3s;transition-delay:inherit}
+.gpflow.go li i{background:var(--accent);transform:scale(1.35)}
+.gpflow b{display:block;font-weight:600;font-size:clamp(13px,1.05vw,15.5px);line-height:1.3;word-break:keep-all}
+.gpflow small{display:block;margin-top:5px;font-size:clamp(11px,.85vw,12.5px);font-weight:400;color:var(--accent);opacity:.75}
+.gprules{max-width:1080px;border-top:1px solid rgba(255,255,255,.16)}
+.gprow{display:grid;grid-template-columns:minmax(120px,.55fr) 1.6fr;gap:clamp(14px,3vw,40px);align-items:baseline;padding:clamp(11px,1.9vh,18px) 0;border-bottom:1px solid rgba(255,255,255,.16);opacity:0;transform:translateY(10px)}
+.gprow h3{margin:0;font-weight:600;font-size:clamp(13px,1.05vw,15.5px);line-height:1.3}
+.gprow h3 small{display:block;margin-top:4px;font-weight:400;font-size:.78em;color:rgba(255,255,255,.6);letter-spacing:.02em}
+.gprow p{margin:0;font-weight:400;font-size:clamp(12.5px,.98vw,14.5px);line-height:1.65;color:rgba(255,255,255,.72);word-break:keep-all;overflow-wrap:break-word}
+@media(max-width:700px){
+ .gpstage{justify-content:flex-start;gap:16px;padding-top:64px}
+ .gphead p{font-size:12.5px;line-height:1.6}
+ .gpflow{grid-template-columns:1fr}
+ .gpflow::before,.gpflow::after{left:3px;right:auto;top:3px;width:1px;height:auto;bottom:14px}
+ .gpflow::after{transform-origin:50% 0;transform:scaleY(0)}
+ .gpflow.go::after{transform:scaleY(1)}
+ .gpflow li{padding:0 0 12px 22px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+ .gpflow li i{top:5px}
+ .gpflow small{margin:0}
+ .gprow{grid-template-columns:92px 1fr;gap:12px;padding:10px 0}
+ .gprow p{font-size:12.5px;line-height:1.55}
+}
+@media(prefers-reduced-motion:reduce){.gpflow li,.gprow{opacity:1!important;transform:none!important;transition:none!important}.gpflow::after{transform:none!important;transition:none!important}}
+/* 포즈 쌓기 */
+.gpile{position:relative;background:#000}
+.gpistage{position:sticky;top:0;overflow:hidden}
+.gpistage img{position:absolute;left:50%;top:50%;height:var(--h,260px);width:auto;max-width:none;transform-origin:50% 60%;will-change:transform,opacity;opacity:0;filter:drop-shadow(0 16px 18px rgba(0,0,0,.5));-webkit-user-drag:none;user-select:none;pointer-events:none}
+.gpicnt{position:absolute;right:84px;top:clamp(20px,3vh,30px);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.08em;color:rgba(255,255,255,.6)}
+
 
 /* 시작 부분 글 (PNG 대신 실제 글자) + day 이미지 위 검은 그라데이션 */
 .gscene .gfade{position:absolute;left:0;right:0;top:-1px;height:64%;pointer-events:none;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.82) 14%,rgba(0,0,0,.5) 34%,rgba(0,0,0,.2) 50%,rgba(0,0,0,0) 64%)}
@@ -180,7 +243,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 04 블렌더 모델링: 2D 원안이 흐려지며 3D 모델링이 나타남 */
 .gmodel{position:relative;background:#000;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;color:#fff}
-.gmstage{position:sticky;top:0;overflow:hidden;display:flex;flex-direction:column;padding:clamp(24px,5vh,56px) clamp(18px,5vw,64px) clamp(18px,3vh,32px);gap:clamp(14px,2.6vh,28px)}
+.gmstage{position:sticky;top:0;overflow:hidden;display:flex;flex-direction:column;padding:clamp(44px,8vh,76px) clamp(18px,5vw,64px) clamp(18px,3vh,32px);gap:clamp(14px,2.6vh,28px)}
 .gmhead h2{margin:0 0 clamp(10px,1.8vh,18px);font-weight:700;font-size:clamp(20px,2.4vw,32px);line-height:1.25;letter-spacing:-.01em}
 .gmcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.6vw,40px);max-width:1080px}
 .gmcols p{margin:0;font-weight:400;font-size:clamp(12.5px,.98vw,14.5px);line-height:1.65;color:rgba(255,255,255,.72);word-break:keep-all;overflow-wrap:break-word;opacity:0;transform:translateY(10px)}
@@ -190,7 +253,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gmframe .g3{opacity:0}
 /* 2D 원안은 3D 캐릭터와 같은 위치, 같은 크기로 겹치도록 배치 (가이드선 기준) */
 .gmframe .g2{inset:auto;left:-25.3%;top:11.7%;width:146.4%;height:auto;object-fit:fill}
-.gmframe .g2{will-change:opacity,filter}
+.gmframe .g2{will-change:opacity}
 @media(max-width:700px){.gmcols{grid-template-columns:1fr;gap:10px}.gmcols p{font-size:12.5px;line-height:1.6}}
 
 /* 프로젝트 4 카드: 로고 (로고 이미지는 여백을 자르지 않아서 여백만큼 밖으로 보정) */
@@ -267,10 +330,11 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="empty">연락처가 들어갈 자리</div>
 </section>
 
+<nav class="pnav" id="pnav" aria-label="프로젝트 바로가기"><ul></ul></nav>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="panel" id="panel">
     <button class="x" id="mClose" type="button" aria-label="닫기">×</button>
-    <div class="prog" id="prog" aria-hidden="true"><i></i></div>
+    <div class="prog" id="prog"><div class="sbz" id="sbz" aria-hidden="true"><i></i></div></div>
     <div class="phead"><h3 id="mTitle"></h3><p class="sub" id="mSub"></p></div>
     <div class="pbody" id="mBody"></div>
   </div>
@@ -334,6 +398,7 @@ function openModal(i,btn){
   initFeed(panel,!!p.feed);
   initGat(panel,p.gat);
   initMarquee(panel);
+  updProg();
   document.body.style.overflow="hidden";
   document.getElementById("mClose").focus();
 }
@@ -347,18 +412,37 @@ document.getElementById("mClose").addEventListener("click",closeModal);
 modal.addEventListener("click",function(e){if(e.target===modal)closeModal()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modal.classList.contains("open"))closeModal()});
 
-/* 상세 창 스크롤 표시: 바탕 줄 없이 막대만, 스크롤할 때만 나타남 */
-var panelEl=document.getElementById("panel"),progI=document.querySelector("#prog i"),progT;
-function updProg(show){
+/* 상세 창 스크롤 막대: 마우스를 올렸을 때만 보이고, 잡아서 끌거나 줄을 눌러 이동할 수 있음 */
+var panelEl=document.getElementById("panel"),sbz=document.getElementById("sbz"),progI=sbz.querySelector("i"),sbDrag=null;
+function updProg(){
   var H=panelEl.clientHeight,S=panelEl.scrollHeight;
-  if(S<=H+2){progI.style.opacity=0;return}
-  var top=56,bot=20,room=H-top-bot,th=Math.max(40,room*H/S),r=panelEl.scrollTop/(S-H);
+  if(S<=H+2){sbz.style.display="none";return}
+  sbz.style.display="";
+  var zh=H-64-16;
+  sbz.style.height=zh+"px";
+  var th=Math.max(44,zh*H/S),r=panelEl.scrollTop/(S-H);
   progI.style.height=th+"px";
-  progI.style.transform="translateY("+(top+r*(room-th))+"px)";
-  if(show){progI.style.opacity=1;clearTimeout(progT);progT=setTimeout(function(){progI.style.opacity=0},900)}
+  progI.style.transform="translateY("+(r*(zh-th))+"px)";
+  sbz._th=th;sbz._zh=zh;
 }
-panelEl.addEventListener("scroll",function(){updProg(true)},{passive:true});
-window.addEventListener("resize",function(){updProg(false)});
+sbz.addEventListener("pointerdown",function(e){
+  var H=panelEl.clientHeight,S=panelEl.scrollHeight,th=sbz._th,zh=sbz._zh;if(!th)return;
+  var y=e.clientY-sbz.getBoundingClientRect().top,cur=panelEl.scrollTop/(S-H)*(zh-th);
+  if(y<cur||y>cur+th){panelEl.scrollTop=Math.min(1,Math.max(0,(y-th/2)/(zh-th)))*(S-H)}   /* 줄을 누르면 그 위치로 바로 이동 */
+  sbDrag={y0:e.clientY,s0:panelEl.scrollTop};
+  sbz.classList.add("drag");try{sbz.setPointerCapture(e.pointerId)}catch(_){}
+  e.preventDefault();
+});
+sbz.addEventListener("pointermove",function(e){
+  if(!sbDrag)return;
+  var H=panelEl.clientHeight,S=panelEl.scrollHeight;
+  panelEl.scrollTop=sbDrag.s0+(e.clientY-sbDrag.y0)*(S-H)/(sbz._zh-sbz._th);
+});
+function sbEnd(){sbDrag=null;sbz.classList.remove("drag")}
+sbz.addEventListener("pointerup",sbEnd);sbz.addEventListener("pointercancel",sbEnd);
+panelEl.addEventListener("scroll",updProg,{passive:true});
+window.addEventListener("resize",updProg);
+if(window.ResizeObserver)new ResizeObserver(updProg).observe(document.getElementById("mBody"));
 
 /* 프로젝트 4: 시작 화면(정보 이미지 + 낮 장면) → 정보가 위로 올라가며 낮 장면 확대 → 밤 장면으로 교체 → 캐릭터 소개 */
 var GAT_HEADS=[[625,535],[750,558],[846,688],[915,588]];   /* 캐릭터 머리 위치 (장면 이미지 1484x1060 기준) */
@@ -386,10 +470,20 @@ var GAT_MODEL='<section class="gmodel" id="gmodel"><div class="gmstage" id="gmst
   +'<div class="gmcols" id="gmcols"><p>2D 원안의 굵은 아웃라인 없이도 캐릭터가 또렷하게 읽히도록, 네 캐릭터를 블렌더로 직접 모델링했습니다.</p>'
   +'<p>아웃라인은 크기가 바뀔 때마다 선의 굵기가 달라져 인상이 흔들리고, 만화 같은 가벼운 느낌을 줍니다.</p>'
   +'<p>선 대신 빛과 그림자로 형태를 만들어, 일관된 인상을 유지하면서 브랜드에 어울리는 깔끔한 톤을 완성했습니다.</p></div></div>'
-  +'<div class="gmslot"><div class="gmframe"><img class="g3" id="gm3" src="images/gat-3d.webp" alt="블렌더로 모델링한 네 캐릭터 (지누, 지아, 가티, 짐)" draggable="false"><img class="g2" id="gm2" src="images/gat-2d.webp" alt="네 캐릭터의 2D 원안" draggable="false"></div></div></div></section>';
+  +'<div class="gmslot"><div class="gmframe"><img class="g2" id="gm2" src="images/gat-2d.webp" alt="네 캐릭터의 2D 원안" draggable="false"><img class="g3" id="gm3" src="images/gat-3d.webp" alt="블렌더로 모델링한 네 캐릭터 (지누, 지아, 가티, 짐)" draggable="false"></div></div></div></section>';
+var GAT_POSE='<section class="gpose" id="gpose"><div class="gpstage" id="gpstage"><div class="gphead"><h2>포즈 확장 및 비주얼 규칙</h2>'
+  +'<p>콘텐츠가 늘어날수록 매번 포즈를 새로 잡는 데 많은 시간이 들었습니다.</p>'
+  +'<p>시간이 오래 걸리는 리깅 작업 대신 블렌더 턴어라운드를 제작하고, 이를 기준으로 AI를 활용해 포즈를 확장했습니다. 이후 정해둔 기준에 따라 콘텐츠를 직접 검수하고 수정했습니다.</p></div>'
+  +'<ol class="gpflow" id="gpflow"><li><i></i><b>모델링</b></li><li><i></i><b>턴어라운드</b><small>리깅 대신</small></li><li><i></i><b>포즈 확장</b><small>AI 활용</small></li><li><i></i><b>검수와 수정</b><small>직접</small></li><li><i></i><b>콘텐츠</b></li></ol>'
+  +'<div class="gprules" id="gprules"><div class="gprow"><h3>재질<small>Material</small></h3><p>무광 클레이 기반의 매트 셰이더</p></div>'
+  +'<div class="gprow"><h3>형태<small>Shape Language</small></h3><p>둥글고 부드러운 곡선 중심의 형태</p></div>'
+  +'<div class="gprow"><h3>조명<small>Lighting</small></h3><p>좌측 상단에서 들어오는 단일 광원</p></div>'
+  +'<div class="gprow"><h3>색상<small>Color Palette</small></h3><p>캐릭터 고유색 및 브랜드 컬러 체계 유지</p></div></div></div></section>'
+  +'<section class="gpile" id="gpile"><div class="gpistage" id="gpistage"><div class="gpicnt" id="gpicnt">00 / 08</div>'
+  +[1,2,3,4,5,6,7,8].map(function(i){return '<img src="images/pose0'+i+'.webp" alt="" draggable="false">'}).join('')+'</div></section>';
 var GAT_BRAND='<div class="gbrand"><div class="glogo"><img src="images/gat-logo.png" alt="GAT Friends 로고" draggable="false"></div>'
   +'<div class="gcolors"><div style="background:#1d2a47;color:#fff">#1d2a47</div><div style="background:#7f47dd;color:#fff">#7f47dd</div><div style="background:#ffd9f1;color:#1d2a47">#ffd9f1</div><div style="background:#e1d7ff;color:#1d2a47">#e1d7ff</div></div>'
-  +GAT_MODEL+'<div class="gtail"></div></div>';
+  +GAT_MODEL+GAT_POSE+'<div class="gtail"></div></div>';
 /* 가티가 말풍선에서 캐릭터가 되는 모션: 점이 한 번 튀고 → 눈 → 안경 → 손 → 갓. go(1)=재생, go(-3)=되감기 */
 function gatiMotion(root){
   var D=4830,all=[],CUT=1700,SHIFT=370;
@@ -441,7 +535,7 @@ function initGat(panel,g){
       night=document.getElementById("gnight"),info=document.getElementById("ginfo"),
       lines=document.getElementById("glines"),notes=document.getElementById("gnotes"),
       card=document.getElementById("gcard"),fade=document.getElementById("gfade"),closeT=document.getElementById("gclose"),
-      gmodelEl=document.getElementById("gmodel"),labelEl=document.getElementById("glabel"),curLabel=-1,
+      gmodelEl=document.getElementById("gmodel"),gposeEl=document.getElementById("gpose"),labelEl=document.getElementById("glabel"),curLabel=-1,
       motion=gatiMotion(document.getElementById("gati-motion")),arrived=false,
       reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
   var gls=[].slice.call(lines.querySelectorAll(".gl")),gns=[].slice.call(notes.querySelectorAll(".gnote"));
@@ -487,7 +581,7 @@ function initGat(panel,g){
     act=-1;
     render();
   }
-  var LABELS=["01 표지","02 캐릭터 소개","03 가티 디자인","04 블렌더 모델링"];
+  var LABELS=["01 표지","02 캐릭터 소개","03 가티 디자인","04 블렌더 모델링","05 포즈 확장 및 비주얼 규칙"];
   function setLabel(i){
     if(i===curLabel)return;
     curLabel=i;labelEl.textContent=LABELS[i];
@@ -520,6 +614,7 @@ function initGat(panel,g){
     if(y>G.dA+G.dB*0.5)li=1;
     if(kc>0.35)li=2;
     if(mr&&mr.top-pr.top<vh*0.5)li=3;
+    var gr=gposeEl?gposeEl.getBoundingClientRect():null;if(gr&&gr.top-pr.top<vh*0.5)li=4;
     setLabel(li);
     var kk=Math.pow(1-kc,3);
     card.style.visibility=kc>0?"visible":"hidden";
@@ -538,12 +633,12 @@ function initGat(panel,g){
   window.addEventListener("resize",layout);
   info.addEventListener("load",layout);day.addEventListener("load",layout);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
-  var gmStop=initGatModel(panel);
-  feedCtl={stop:function(){panel.removeEventListener("scroll",onScroll);window.removeEventListener("resize",layout);motion.stop();gmStop()}};
+  var gmStop=initGatModel(panel),gpStop=initGatPose(panel);
+  feedCtl={stop:function(){panel.removeEventListener("scroll",onScroll);window.removeEventListener("resize",layout);motion.stop();gmStop();gpStop()}};
   layout();
 }
 
-/* 04 블렌더 모델링: 스크롤에 따라 2D가 흐려지고(100→30%) 3D가 위로 나타남, 설명은 세 덩어리로 차례로 */
+/* 04 블렌더 모델링: 스크롤에 따라 2D가 투명해지며(100→0%) 3D가 위에서 나타남, 설명은 세 덩어리로 차례로 */
 function initGatModel(panel){
   var box=document.getElementById("gmodel"),stg=document.getElementById("gmstage"),
       i2=document.getElementById("gm2"),i3=document.getElementById("gm3"),
@@ -558,15 +653,50 @@ function initGatModel(panel){
     var off=-(box.getBoundingClientRect().top-panel.getBoundingClientRect().top-panel.clientTop);
     var p=clamp(off/(vh*LEN),0,1);
     var a=ease(clamp((p-0.15)/0.45,0,1)),b=ease(clamp((p-0.3)/0.45,0,1));
-    var fw=i2.parentNode.clientWidth||800;
-    i2.style.opacity=1-0.7*a;
-    i2.style.filter=a>0.001?"blur("+(a*fw*0.009).toFixed(2)+"px)":"none";
+    i2.style.opacity=1-a;
     i3.style.opacity=b;
     ps.forEach(function(el,i){var t=clamp((p-SHOW[i])/0.1,0,1);el.style.opacity=t;el.style.transform="translateY("+((1-t)*10)+"px)"});
   }
   function on(){if(!tk){tk=true;requestAnimationFrame(render)}}
   panel.addEventListener("scroll",on,{passive:true});window.addEventListener("resize",layout);
   i2.addEventListener("load",layout);i3.addEventListener("load",layout);
+  layout();
+  return function(){panel.removeEventListener("scroll",on);window.removeEventListener("resize",layout)};
+}
+/* 05 포즈 확장: 작업 흐름은 저절로 켜지고, 규칙 네 줄만 스크롤에 맞춰 나타남. 이어서 포즈 8장이 한 무리로 겹쳐 쌓임 */
+function initGatPose(panel){
+  var box=document.getElementById("gpose"),stg=document.getElementById("gpstage"),flow=document.getElementById("gpflow"),
+      rows=[].slice.call(document.querySelectorAll("#gprules .gprow")),
+      pb=document.getElementById("gpile"),ps=document.getElementById("gpistage"),cnt=document.getElementById("gpicnt"),
+      imgs=[].slice.call(ps.querySelectorAll("img")),vh=0,h=240,tk=false,LEN=0.7,PLEN=1.5;
+  var ORD=[7,1,8,2,4,3,5,6];
+  var P={7:[0,-.72,-2],1:[-1.0,-.4,3],8:[.95,-.5,-3],2:[-.45,-.12,-2],4:[.4,-.08,3],3:[-.88,.38,-4],5:[.9,.42,4],6:[0,.68,0]};
+  function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+  function layout(){
+    vh=panel.clientHeight;stg.style.height=vh+"px";box.style.height=vh*(1+LEN)+"px";
+    ps.style.height=vh+"px";pb.style.height=vh*(1+PLEN)+"px";
+    var w=panel.clientWidth;h=Math.max(110,Math.min(w*.92/2.9,vh*.82/2.6));
+    ps.style.setProperty("--h",h+"px");render();
+  }
+  function render(){
+    tk=false;if(!vh)return;
+    var pt=panel.getBoundingClientRect().top+panel.clientTop;
+    var p=clamp(-(box.getBoundingClientRect().top-pt)/(vh*LEN),0,1);
+    flow.classList.toggle("go",box.getBoundingClientRect().top-pt<vh*0.35);
+    rows.forEach(function(el,i){var t=clamp((p-(0.08+0.2*i))/0.2,0,1);el.style.opacity=t;el.style.transform="translateY("+((1-t)*10)+"px)"});
+    var q=clamp(-(pb.getBoundingClientRect().top-pt)/(vh*PLEN),0,1),N=8,SEG=.22,t=[],n=0,o,j;
+    for(o=0;o<N;o++){var s=.03+o*(.9-SEG)/(N-1);t[o]=clamp((q-s)/SEG,0,1);if(t[o]>0)n=o+1}
+    cnt.textContent=("0"+n).slice(-2)+" / 08";
+    for(o=0;o<N;o++){
+      var i=ORD[o]-1,c=P[ORD[o]],e=1-Math.pow(1-t[o],3),k=1-e,dp=0;
+      for(j=o+1;j<N;j++)dp+=t[j];
+      var op=Math.min(1,t[o]*3)*Math.max(.3,1-.1*dp);
+      imgs[i].style.zIndex=o+1;imgs[i].style.opacity=op;
+      imgs[i].style.transform="translate(-50%,-50%) translate("+(c[0]*h+(o%2?1:-1)*k*h*.7)+"px,"+(c[1]*h-k*h*1.6)+"px) rotate("+(c[2]+k*(o%2?14:-14))+"deg) scale("+(1+k*.18)+")";
+    }
+  }
+  function on(){if(!tk){tk=true;requestAnimationFrame(render)}}
+  panel.addEventListener("scroll",on,{passive:true});window.addEventListener("resize",layout);
   layout();
   return function(){panel.removeEventListener("scroll",on);window.removeEventListener("resize",layout)};
 }
@@ -730,6 +860,29 @@ function stackFx(){
   });
 }
 
+/* 프로젝트 바로가기: 누르면 그 프로젝트 카드로 이동 */
+(function(){
+  var nav=document.getElementById("pnav"),ul=nav.querySelector("ul"),links=[];
+  PROJECTS.forEach(function(pr,j){
+    var li=document.createElement("li"),a=document.createElement("a");
+    a.href="#work";a.innerHTML='<span class="nm">0'+(j+1)+'</span><span class="tt">'+pr.t+'</span>';
+    a.setAttribute("aria-label","0"+(j+1)+" "+pr.t);
+    a.addEventListener("click",function(e){
+      e.preventDefault();
+      var sl=document.querySelectorAll(".slot")[j];
+      window.scrollTo({top:sl.getBoundingClientRect().top+window.scrollY-(84+j*14),behavior:"smooth"});
+    });
+    li.appendChild(a);ul.appendChild(li);links.push(a);
+  });
+  window.pnavSet=function(a){
+    var vh=window.innerHeight,cs=document.querySelectorAll(".card");
+    var first=cs[0].getBoundingClientRect(),last=cs[cs.length-1].getBoundingClientRect();
+    var open=document.getElementById("modal").classList.contains("open");
+    nav.classList.toggle("show",!open&&first.top<vh*0.7&&last.bottom>vh*0.3);
+    links.forEach(function(l,j){l.classList.toggle("on",j===a)});
+  };
+})();
+
 /* 휴지통: 책상 옆에서 시작해 스크롤하면 오른쪽 아래로 이동 */
 var trash=document.querySelector(".trash"),
     wrap=document.querySelector(".cat-wrap"),
@@ -755,7 +908,13 @@ function placeTrash(){
   trash.style.left=(cx-w/2)+"px";
   trash.style.top=(cy-w/2)+"px";
 }
-function frame(){placeTrash();stackFx()}
+function markOn(){
+  var vh=window.innerHeight,a=-1;
+  cards.forEach(function(c,i){var r=c.getBoundingClientRect();if(r.top+r.height/2<vh*0.62)a=i});
+  cards.forEach(function(c,i){c.classList.toggle("on",i===a)});
+  return a;
+}
+function frame(){placeTrash();stackFx();var a=markOn();if(window.pnavSet)window.pnavSet(a)}
 window.addEventListener("scroll",frame,{passive:true});
 window.addEventListener("resize",frame);
 window.addEventListener("load",frame);
@@ -778,12 +937,6 @@ if(window.gsap&&window.ScrollTrigger&&!still){
         tl.fromTo(cards[i],{scale:shrink(j-1-i),filter:dim(j-1-i)},{scale:shrink(j-i),filter:dim(j-i),ease:"none",immediateRender:false},0);
       }
     }
-    ScrollTrigger.create({
-      trigger:sl,start:"top "+(line+40)+"px",
-      endTrigger:j<n-1?slots[j+1]:sl,
-      end:j<n-1?"top "+(84+(j+1)*14+40)+"px":"bottom top",
-      toggleClass:{targets:cards[j],className:"on"}
-    });
   });
   gsap.utils.toArray(".big img").forEach(function(im){
     gsap.fromTo(im,{y:70,opacity:0,scale:.92},{y:0,opacity:.3,scale:1,ease:"power2.out",
